@@ -38,16 +38,22 @@ USAGE
   xml-editor [options] <file.xml>
 
 OPTIONS
-  -h, --help, /?     Show this help message
-  -v, --version      Print version
-  --editor <name>    Use a specific terminal editor for this session
-                     Example: xml-editor --editor vim file.xml
-  --set-default      Interactively set the default terminal editor
+  -h, --help, /?          Show this help message
+  -v, --version           Print version
+  --editor <name>         Use a specific terminal editor for this session
+                          Example: xml-editor --editor vim file.xml
+  --set-default           Interactively set the default terminal editor
+  -o, --open <label>      Open a single tag directly (skips the pager)
+                          Example: xml-editor data.xml --open 1a
+  -m, --open-multiple <labels>  Open multiple tags directly, comma-separated
+                          Example: xml-editor data.xml --open-multiple 1a,1b
 
 EXAMPLES
   xml-editor data.xml
   xml-editor --editor nano data.xml
   xml-editor --set-default
+  xml-editor data.xml --open 1a
+  xml-editor data.xml --open-multiple 1a,1b
 
 COMPATIBLE EDITORS
   ${COMPATIBLE_EDITORS.join(', ')}
@@ -72,6 +78,8 @@ interface CliArgs {
   setDefault: boolean;
   editor?: string;
   filePath?: string;
+  open?: string;
+  openMultiple?: string;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -92,6 +100,20 @@ function parseArgs(argv: string[]): CliArgs {
       result.version = true;
     } else if (arg === '--set-default') {
       result.setDefault = true;
+    } else if (arg === '-o' || arg === '--open') {
+      i++;
+      if (i >= args.length) {
+        console.error('Error: --open requires a value. Example: --open 1a');
+        process.exit(1);
+      }
+      result.open = args[i];
+    } else if (arg === '-m' || arg === '--open-multiple') {
+      i++;
+      if (i >= args.length) {
+        console.error('Error: --open-multiple requires a value. Example: --open-multiple 1a,1b');
+        process.exit(1);
+      }
+      result.openMultiple = args[i];
     } else if (arg === '--editor') {
       i++;
       if (i >= args.length) {
@@ -164,6 +186,39 @@ async function main(): Promise<void> {
   if (entries.length === 0) {
     console.error('No tag entries found in the XML file.');
     process.exit(1);
+  }
+
+  // -o / --open or -m / --open-multiple: bypass pager and open directly
+  if (args.open !== undefined || args.openMultiple !== undefined) {
+    const selectionStr = args.openMultiple ?? args.open!;
+    const labels = parseSelection(selectionStr);
+
+    if (labels.length === 0) {
+      console.error(`Error: Invalid selection "${selectionStr}".`);
+      process.exit(1);
+    }
+
+    const selectedEntries = labels
+      .map((lbl) => {
+        const found = entries.find(
+          (e) => e.label.toLowerCase() === lbl.toLowerCase()
+        );
+        if (!found) {
+          console.error(`Error: Label "${lbl}" not found.`);
+          process.exit(1);
+        }
+        return found!;
+      });
+
+    const reparseFn = (filePath: string) => parseXmlFile(filePath);
+    await openMultipleInEditor(
+      args.filePath,
+      parsed,
+      selectedEntries,
+      editor,
+      reparseFn
+    );
+    process.exit(0);
   }
 
   // Main loop: show pager, handle selection, loop back

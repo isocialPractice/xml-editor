@@ -126,7 +126,25 @@ Tag `1d` opens first. After you save and quit, tag `2d` opens automatically.
 
 ---
 
-## 7. Quit
+## 7. Open a tag directly (skip the pager)
+
+Use `-o` / `--open` to jump straight into an editor without navigating the pager:
+
+```bash
+xml-editor file.xml --open 1a
+```
+
+Use `-m` / `--open-multiple` to open several tags in sequence:
+
+```bash
+xml-editor file.xml --open-multiple 1a,1b
+```
+
+Each tag opens one at a time, exactly as when selecting from the pager prompt.
+
+---
+
+## 8. Quit
 
 ```
 > q
@@ -136,7 +154,7 @@ Then press **Enter**.
 
 ---
 
-## 8. Use a different editor for one session
+## 9. Use a different editor for one session
 
 ```bash
 xml-editor --editor vim file.xml

@@ -72,11 +72,14 @@ export function buildLines(entries: TagEntry[]): string[] {
       );
     }
 
-    // Children grouped under this top entry
+    // Children grouped under this top entry.
+    // Require that the character immediately after topLabel is a letter so
+    // that e.g. "10a" is not matched when topLabel === "1" (natural sort).
     const children = entries.filter(
       (e) =>
         e.depth > 1 &&
         e.label.startsWith(topLabel) &&
+        /^[a-z]/i.test(e.label.slice(topLabel.length)) &&
         !e.label
           .slice(topLabel.length)
           .match(/^[a-z]+[0-9]/) // not a grandchild of a numbered sibling

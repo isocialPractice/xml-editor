@@ -65,6 +65,12 @@ xml-editor --editor vim file.xml
 
 # Set your default editor
 xml-editor --set-default
+
+# Open a single tag directly (skips the pager)
+xml-editor file.xml --open 1a
+
+# Open multiple tags directly
+xml-editor file.xml --open-multiple 1a,1b
 ```
 
 ---
@@ -91,6 +97,8 @@ The pager opens, showing all XML tags with their text content truncated to 100 c
 | `--version` | `-v` | Print version and exit |
 | `--editor <name>` | | Use a specific editor for this session |
 | `--set-default` | | Interactively set the persistent default editor |
+| `--open <label>` | `-o` | Open a single tag directly, skipping the pager |
+| `--open-multiple <labels>` | `-m` | Open multiple comma-separated tags directly, skipping the pager |
 
 ---
 
@@ -160,6 +168,22 @@ At the prompt, type `1d` and press Enter. Your default terminal editor opens con
 ```
 
 Each tag opens in sequence; the file is saved after each one.
+
+### Open a tag directly
+
+Skip the pager entirely and open a specific tag right away:
+
+```bash
+xml-editor tests/sample/test.xml --open 1a
+```
+
+### Open multiple tags directly
+
+```bash
+xml-editor tests/sample/test.xml --open-multiple 1a,1b
+```
+
+Each tag opens in sequence, just as if you had typed the labels at the pager prompt.
 
 ### Specify an editor for one session
 
